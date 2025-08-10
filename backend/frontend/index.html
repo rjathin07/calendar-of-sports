@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Sports Tournaments</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; padding: 20px; }
+    header { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    input, select, button { padding: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align:left; vertical-align: top; }
+    th { background: #f4f4f4; }
+    img.thumb { max-width: 120px; max-height: 80px; object-fit: cover; border-radius: 6px; }
+    .toolbar { display:flex; gap:8px; align-items:center; }
+  </style>
+</head>
+<body>
+  <h1>Upcoming Sports Tournaments</h1>
+  <div class="toolbar">
+    <select id="sport">
+      <option value="">All Sports</option>
+      <script>
+        const SPORTS = ["Cricket","Football","Badminton","Running","Gym","Cycling","Swimming","Kabaddi","Yoga","Basketball","Chess","Table Tennis"];
+        document.currentScript.insertAdjacentHTML('beforebegin', SPORTS.map(s => `<option>${s}</option>`).join(""));
+      </script>
+    </select>
+    <select id="level">
+      <option value="">All Levels</option>
+      <option>Corporate</option><option>School</option><option>College/University</option>
+      <option>Club/Academy</option><option>District</option><option>State</option>
+      <option>Zonal/Regional</option><option>National</option><option>International</option>
+    </select>
+    <button id="refresh">Refresh</button>
+  </div>
+
+  <table id="tbl">
+    <thead>
+      <tr>
+        <th>Sport</th><th>Tournament</th><th>Level</th><th>Dates</th>
+        <th>Streaming</th><th>Image</th><th>Summary</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+async function fetchData(){
+  const sport = document.getElementById('sport').value;
+  const level = document.getElementById('level').value;
+  const params = new URLSearchParams();
+  if (sport) params.set('sport', sport);
+  if (level) params.set('level', level);
+  const res = await fetch(`${API}/tournaments?${params.toString()}`);
+  const data = await res.json();
+  render(data);
+}
+
+function render(rows){
+  const tbody = document.querySelector('#tbl tbody');
+  tbody.innerHTML = "";
+  for (const r of rows){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.sport||""}</td>
+      <td><a href="${r.official_url}" target="_blank" rel="noopener">${r.name||"(untitled)"}</a></td>
+      <td>${r.level||""}</td>
+      <td>${r.start_date||""}${r.end_date ? " → " + r.end_date : ""}</td>
+      <td>${r.streaming||""}</td>
+      <td>${r.image ? `<img class="thumb" src="${r.image}"/>` : ""}</td>
+      <td>${r.summary||""}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+document.getElementById('sport').addEventListener('change', fetchData);
+document.getElementById('level').addEventListener('change', fetchData);
+document.getElementById('refresh').addEventListener('click', async () => {
+  const body = { sports: null, limit: 5 };
+  await fetch(`${API}/refresh`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+  await fetchData();
+});
+
+fetchData();
+</script>
+</body>
+</html>

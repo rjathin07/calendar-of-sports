@@ -1,0 +1,24 @@
+[
+  {
+    "sport": "Cricket",
+    "name": "Sample Cricket Cup 2025",
+    "level": "State",
+    "start_date": "2025-09-10",
+    "end_date": "2025-09-20",
+    "official_url": "https://example.com/sample-cricket-cup",
+    "streaming": "hotstar",
+    "image": "https://example.com/sample.jpg",
+    "summary": "State-level T20 cup featuring teams across the region. Example row for format only."
+  },
+  {
+    "sport": "Football",
+    "name": "Sample Football Championship 2025",
+    "level": "National",
+    "start_date": "2025-10-01",
+    "end_date": "2025-10-15",
+    "official_url": "https://example.com/sample-football",
+    "streaming": "jiocinema",
+    "image": "",
+    "summary": "National knockout tournament. Example row for format only."
+  }
+]
